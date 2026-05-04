@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Paper Checklist</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    padding: 30px 20px;
+    color: #2c3e50;
+  }
+  .card {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    overflow: hidden;
+  }
+  .header {
+    background: #2E2E3A;
+    border-bottom: 3px solid #4A9D7A;
+    padding: 20px 28px;
+  }
+  .header .label {
+    font-size: 13px;
+    color: #4A9D7A;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .header h1 {
+    font-size: 1.4rem;
+    color: #fff;
+    font-weight: normal;
+    line-height: 1.2;
+  }
+  .progress-wrap {
+    padding: 14px 28px;
+    background: #eaf4f0;
+    border-bottom: 1px solid #c2ddd6;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-bar-bg {
+    flex: 1; height: 10px; background: #b8d8d0; border-radius: 99px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #4A9D7A, #2e7d5e);
+    border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+  .progress-label {
+    font-size: 0.9rem; color: #2e7d5e; font-weight: bold; white-space: nowrap;
+  }
+  .intro {
+    padding: 16px 28px;
+    font-size: 15px;
+    line-height: 1.7;
+    border-bottom: 1px solid #e5e5e5;
+    color: #444;
+  }
+  .item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 28px;
+    border-bottom: 1px solid #e5e5e5;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .item.odd  { background: #fff; }
+  .item.even { background: #eaf4f0; }
+  .item.checked.odd  { background: #d4eddf; }
+  .item.checked.even { background: #c2e3d4; }
+  .item:last-child { border-bottom: none; }
+  .cb {
+    width: 22px; height: 22px; min-width: 22px;
+    border: 2px solid #4A9D7A;
+    border-radius: 5px;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff;
+    transition: all 0.2s;
+  }
+  .item.checked .cb { background: #4A9D7A; border-color: #4A9D7A; }
+  .cb-check { color: #fff; font-size: 14px; opacity: 0; transition: opacity 0.2s; }
+  .item.checked .cb-check { opacity: 1; }
+  .num { font-size: 0.85rem; color: #4A9D7A; min-width: 22px; margin-top: 3px; font-weight: bold; }
+  .text { font-size: 15px; line-height: 1.6; }
+  .item.checked .text { color: #2e7d5e; }
+  .footer {
+    padding: 16px 28px;
+    background: #eaf4f0;
+    border-top: 1px solid #c2ddd6;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .complete-msg {
+    font-size: 0.92rem; color: #2e7d5e; font-weight: bold;
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .complete-msg.visible { opacity: 1; }
+  .reset-btn {
+    font-size: 0.85rem;
+    background: none; border: 1.5px solid #4A9D7A;
+    color: #2e7d5e; padding: 6px 16px; border-radius: 6px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .reset-btn:hover { background: #c2ddd6; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="label">Final Persuasive Research Paper</div>
+    <h1>Pre-Submission Checklist</h1>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar"></div></div>
+    <div class="progress-label" id="label">0 / 10</div>
+  </div>
+  <div class="intro">Before you submit your final paper, check off each item below to confirm that your paper is complete and ready.</div>
+  <div id="list"></div>
+  <div class="footer">
+    <div class="complete-msg" id="msg">✓ All items complete — your paper is ready to submit!</div>
+    <button class="reset-btn" onclick="resetAll()">Reset</button>
+  </div>
+</div>
+<script>
+  const items = [
+    "My thesis is clear, specific, and arguable, and previews the direction of my argument.",
+    "My introduction draws the reader in, provides appropriate background and context, and discusses key recent developments related to my topic.",
+    "My paper makes three or more well-developed main points, sequenced in a logical and persuasive order.",
+    "I have used ample, varied, and convincing evidence and have clearly explained how each piece of evidence supports my thesis.",
+    "All sources are cited correctly in MLA format, both in-text and on the Works Cited page.",
+    "I have used rhetorical strategies that are effective and well-chosen for my intended audience.",
+    "My paper directly and convincingly refutes at least two significant counterarguments.",
+    "My conclusion goes beyond summarization and leaves the reader with a powerful final impression.",
+    "My paper is organized in a way that effectively supports my argument.",
+    "My paper is free from grammatical and mechanical errors and meets all formatting requirements (6–10 pages, double-spaced, one-inch margins, 12-point Times New Roman font)."
+  ];
+  const checked = new Array(10).fill(false);
+  const listEl = document.getElementById('list');
+
+  function render() {
+    listEl.innerHTML = '';
+    items.forEach((text, i) => {
+      const div = document.createElement('div');
+      const parity = i % 2 === 0 ? 'odd' : 'even';
+      div.className = 'item ' + parity + (checked[i] ? ' checked' : '');
+      div.onclick = () => { checked[i] = !checked[i]; render(); };
+      div.innerHTML = `<div class="cb"><span class="cb-check">✓</span></div><div class="num">${i+1}.</div><div class="text">${text}</div>`;
+      listEl.appendChild(div);
+    });
+    const n = checked.filter(Boolean).length;
+    document.getElementById('bar').style.width = (n / 10 * 100) + '%';
+    document.getElementById('label').textContent = n + ' / 10';
+    document.getElementById('msg').classList.toggle('visible', n === 10);
+  }
+
+  function resetAll() { checked.fill(false); render(); }
+  render();
+</script>
+</body>
+</html>
